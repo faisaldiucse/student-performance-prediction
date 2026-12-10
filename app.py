@@ -1,18 +1,71 @@
 
 import streamlit as st
 import pandas as pd
-import numpy as np
+import matplotlib.pyplot as plt
+
+from datetime import datetime
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 from sklearn.tree import DecisionTreeClassifier
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, confusion_matrix, classification_report
-import matplotlib.pyplot as plt
+from sklearn.metrics import (
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    confusion_matrix,
+    classification_report
+)
 
-st.set_page_config(page_title="Student Performance Prediction", page_icon="🎓", layout="wide")
+# ---------------- PAGE CONFIGURATION ----------------
 
-st.title("🎓 Student Performance Prediction System")
-st.write("Machine Learning Based Student Result Prediction")
+st.set_page_config(
+    page_title="Student Performance Prediction",
+    page_icon="🎓",
+    layout="wide"
+)
+
+# ---------------- CUSTOM DESIGN ----------------
+
+st.markdown("""
+<style>
+.main-title {
+    font-size: 32px;
+    font-weight: bold;
+    color: #17365D;
+}
+.subtitle {
+    font-size: 16px;
+    color: gray;
+}
+div[data-testid="stMetric"] {
+    background-color: #F0F4F8;
+    padding: 15px;
+    border-radius: 10px;
+}
+</style>
+""", unsafe_allow_html=True)
+
+# ---------------- HEADER ----------------
+
+st.markdown(
+    '<p class="main-title">🎓 Student Performance Prediction System</p>',
+    unsafe_allow_html=True
+)
+
+st.markdown(
+    '<p class="subtitle">Machine Learning Based Student Result Prediction</p>',
+    unsafe_allow_html=True
+)
+
+st.divider()
+
+# ---------------- SESSION HISTORY ----------------
+
+if "prediction_history" not in st.session_state:
+    st.session_state.prediction_history = []
+
+# ---------------- LOAD DATASET ----------------
 
 @st.cache_data
 def load_data():
@@ -20,120 +73,451 @@ def load_data():
 
 try:
     df = load_data()
-except Exception as e:
-    st.error("Dataset not found. Please upload student_performance.csv to GitHub.")
+
+except Exception:
+    st.error("Dataset not found! Please upload student_performance.csv to GitHub.")
     st.stop()
 
-features = ["study_hours", "attendance", "assignment_score", "previous_score", "sleep_hours"]
+# ---------------- DATA VALIDATION ----------------
 
-if not all(c in df.columns for c in features + ["result"]):
-    st.error("Dataset columns do not match the required format.")
+features = [
+    "study_hours",
+    "attendance",
+    "assignment_score",
+    "previous_score",
+    "sleep_hours"
+]
+
+required_columns = features + ["result"]
+
+if not all(col in df.columns for col in required_columns):
+    st.error("Dataset columns are incorrect. Please check the CSV file.")
     st.stop()
+
+df = df.copy()
 
 X = df[features]
 y = df["result"].astype(str).str.strip().str.lower()
 
+if y.nunique() < 2:
+    st.error("The dataset must contain at least two result classes.")
+    st.stop()
+
+# ---------------- TRAIN TEST SPLIT ----------------
+
 X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.20, random_state=42, stratify=y
+    X,
+    y,
+    test_size=0.20,
+    random_state=42,
+    stratify=y
 )
+
+# ---------------- MACHINE LEARNING MODEL ----------------
 
 model = Pipeline([
     ("imputer", SimpleImputer(strategy="median")),
     ("classifier", DecisionTreeClassifier(
-        max_depth=4, class_weight="balanced", random_state=42
+        max_depth=4,
+        class_weight="balanced",
+        random_state=42
     ))
 ])
 
 model.fit(X_train, y_train)
-predictions = model.predict(X_test)
 
-accuracy = accuracy_score(y_test, predictions)
-precision = precision_score(y_test, predictions, pos_label="pass", zero_division=0)
-recall = recall_score(y_test, predictions, pos_label="pass", zero_division=0)
-f1 = f1_score(y_test, predictions, pos_label="pass", zero_division=0)
+y_pred = model.predict(X_test)
 
-page = st.sidebar.radio(
-    "Navigation",
-    ["Dashboard", "Predict Student", "Model Evaluation", "Dataset"]
+# ---------------- MODEL EVALUATION ----------------
+
+accuracy = accuracy_score(y_test, y_pred)
+
+positive_label = "pass" if "pass" in y.unique() else sorted(y.unique())[0]
+
+precision = precision_score(
+    y_test, y_pred,
+    pos_label=positive_label,
+    zero_division=0
 )
 
+recall = recall_score(
+    y_test, y_pred,
+    pos_label=positive_label,
+    zero_division=0
+)
+
+f1 = f1_score(
+    y_test, y_pred,
+    pos_label=positive_label,
+    zero_division=0
+)
+
+# ---------------- SIDEBAR NAVIGATION ----------------
+
+st.sidebar.title("🎓 Navigation")
+
+page = st.sidebar.radio(
+    "Select Page",
+    [
+        "Dashboard",
+        "Predict Student",
+        "Prediction History",
+        "Model Evaluation",
+        "Dataset"
+    ]
+)
+
+st.sidebar.divider()
+st.sidebar.info("Student Performance Prediction System")
+st.sidebar.caption("Machine Learning Project")
+
+# ====================================================
+# DASHBOARD
+# ====================================================
+
 if page == "Dashboard":
-    st.header("Model Dashboard")
-    a, b, c, d = st.columns(4)
-    a.metric("Total Students", len(df))
-    b.metric("Accuracy", f"{accuracy*100:.2f}%")
-    c.metric("Precision", f"{precision*100:.2f}%")
-    d.metric("Recall", f"{recall*100:.2f}%")
+
+    st.header("📊 Dashboard")
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric("Total Students", len(df))
+    col2.metric("Model Accuracy", f"{accuracy * 100:.2f}%")
+    col3.metric("Training Records", len(X_train))
+    col4.metric("Testing Records", len(X_test))
+
+    st.divider()
+
+    st.subheader("Model Performance")
+
+    a, b, c = st.columns(3)
+
+    a.metric("Precision", f"{precision * 100:.2f}%")
+    b.metric("Recall", f"{recall * 100:.2f}%")
+    c.metric("F1 Score", f"{f1 * 100:.2f}%")
+
+    st.divider()
+
     st.subheader("Dataset Preview")
-    st.dataframe(df.head(10), use_container_width=True)
-    st.info("This project uses a demonstration dataset.")
+
+    st.dataframe(
+        df.head(10),
+        use_container_width=True
+    )
+
+    st.info(
+        "This system predicts student performance using "
+        "a Decision Tree Machine Learning algorithm."
+    )
+
+# ====================================================
+# STUDENT PREDICTION
+# ====================================================
 
 elif page == "Predict Student":
-    st.header("Predict Student Result")
-    with st.form("prediction_form"):
-        study = st.slider("Study Hours per Day", 0.0, 12.0, 5.0)
-        attendance = st.slider("Attendance (%)", 0, 100, 85)
-        assignment = st.slider("Assignment Score", 0, 100, 80)
-        previous = st.slider("Previous Score", 0, 100, 75)
-        sleep = st.slider("Sleep Hours", 0.0, 12.0, 7.0)
-        submitted = st.form_submit_button("Predict Result")
+
+    st.header("🔮 Predict Student Result")
+
+    st.write("Enter student information below.")
+
+    with st.form("student_prediction_form"):
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            study = st.slider(
+                "Study Hours Per Day",
+                0.0, 12.0, 5.0
+            )
+
+            attendance = st.slider(
+                "Attendance (%)",
+                0, 100, 85
+            )
+
+            assignment = st.slider(
+                "Assignment Score",
+                0, 100, 80
+            )
+
+        with col2:
+            previous = st.slider(
+                "Previous Score",
+                0, 100, 75
+            )
+
+            sleep = st.slider(
+                "Sleep Hours",
+                0.0, 12.0, 7.0
+            )
+
+        submitted = st.form_submit_button(
+            "🚀 Predict Result",
+            use_container_width=True
+        )
 
     if submitted:
-        sample = pd.DataFrame([{
+
+        student_data = pd.DataFrame([{
             "study_hours": study,
             "attendance": attendance,
             "assignment_score": assignment,
             "previous_score": previous,
             "sleep_hours": sleep
         }])
-        result = model.predict(sample)[0]
-        confidence = max(model.predict_proba(sample)[0]) * 100
 
-        if result == "pass":
-            st.success(f"Prediction: {result.upper()}")
+        prediction = model.predict(student_data)[0]
+
+        probabilities = model.predict_proba(student_data)[0]
+
+        confidence = max(probabilities) * 100
+
+        # Save prediction history
+        history_record = {
+            "Date & Time": datetime.now().strftime(
+                "%Y-%m-%d %H:%M:%S"
+            ),
+            "Study Hours": study,
+            "Attendance": attendance,
+            "Assignment Score": assignment,
+            "Previous Score": previous,
+            "Sleep Hours": sleep,
+            "Prediction": prediction.upper(),
+            "Confidence": f"{confidence:.2f}%"
+        }
+
+        st.session_state.prediction_history.append(history_record)
+
+        st.divider()
+
+        st.subheader("Prediction Result")
+
+        if prediction == "pass":
+            st.success("🎉 Student Result: PASS")
         else:
-            st.error(f"Prediction: {result.upper()}")
+            st.error("Student Result: FAIL")
 
-        st.metric("Model Confidence", f"{confidence:.2f}%")
-        st.caption("Confidence is a model estimate, not a guarantee.")
+        col1, col2 = st.columns(2)
+
+        col1.metric(
+            "Model Confidence",
+            f"{confidence:.2f}%"
+        )
+
+        col2.metric(
+            "Total Predictions",
+            len(st.session_state.prediction_history)
+        )
+
+        st.caption(
+            "Model confidence is an estimate, not a guarantee "
+            "of the student's actual academic result."
+        )
+
+# ====================================================
+# PREDICTION HISTORY
+# ====================================================
+
+elif page == "Prediction History":
+
+    st.header("📋 Prediction History")
+
+    history = st.session_state.prediction_history
+
+    if len(history) > 0:
+
+        history_df = pd.DataFrame(history)
+
+        col1, col2 = st.columns(2)
+
+        col1.metric(
+            "Total Predictions",
+            len(history_df)
+        )
+
+        pass_count = (
+            history_df["Prediction"] == "PASS"
+        ).sum()
+
+        col2.metric(
+            "Predicted Pass",
+            int(pass_count)
+        )
+
+        st.divider()
+
+        st.subheader("All Prediction Records")
+
+        st.dataframe(
+            history_df,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        csv_data = history_df.to_csv(
+            index=False
+        ).encode("utf-8")
+
+        st.download_button(
+            label="⬇️ Download History as CSV",
+            data=csv_data,
+            file_name="student_prediction_history.csv",
+            mime="text/csv",
+            use_container_width=True
+        )
+
+        st.divider()
+
+        if st.button(
+            "🗑️ Clear All History",
+            use_container_width=True
+        ):
+            st.session_state.prediction_history = []
+            st.rerun()
+
+    else:
+
+        st.info(
+            "No prediction history available. "
+            "Please predict a student first."
+        )
+
+# ====================================================
+# MODEL EVALUATION
+# ====================================================
 
 elif page == "Model Evaluation":
-    st.header("Model Performance")
-    a, b, c, d = st.columns(4)
-    a.metric("Accuracy", f"{accuracy*100:.2f}%")
-    b.metric("Precision", f"{precision*100:.2f}%")
-    c.metric("Recall", f"{recall*100:.2f}%")
-    d.metric("F1 Score", f"{f1*100:.2f}%")
+
+    st.header("📈 Model Evaluation")
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric("Accuracy", f"{accuracy * 100:.2f}%")
+    col2.metric("Precision", f"{precision * 100:.2f}%")
+    col3.metric("Recall", f"{recall * 100:.2f}%")
+    col4.metric("F1 Score", f"{f1 * 100:.2f}%")
+
+    st.divider()
+
+    # Confusion Matrix
 
     st.subheader("Confusion Matrix")
+
     labels = sorted(y.unique())
-    cm = confusion_matrix(y_test, predictions, labels=labels)
+
+    cm = confusion_matrix(
+        y_test,
+        y_pred,
+        labels=labels
+    )
+
     fig, ax = plt.subplots()
+
     ax.imshow(cm)
-    ax.set_xticks(range(len(labels)), labels=labels)
-    ax.set_yticks(range(len(labels)), labels=labels)
-    ax.set_xlabel("Predicted")
-    ax.set_ylabel("Actual")
+
+    ax.set_xticks(range(len(labels)))
+    ax.set_yticks(range(len(labels)))
+
+    ax.set_xticklabels(labels)
+    ax.set_yticklabels(labels)
+
+    ax.set_xlabel("Predicted Result")
+    ax.set_ylabel("Actual Result")
+    ax.set_title("Confusion Matrix")
+
     for i in range(len(labels)):
         for j in range(len(labels)):
-            ax.text(j, i, cm[i, j], ha="center", va="center")
+            ax.text(
+                j, i, cm[i, j],
+                ha="center",
+                va="center"
+            )
+
     st.pyplot(fig)
     plt.close(fig)
 
+    st.divider()
+
+    # Classification Report
+
     st.subheader("Classification Report")
-    st.text(classification_report(y_test, predictions, zero_division=0))
+
+    report = classification_report(
+        y_test,
+        y_pred,
+        zero_division=0
+    )
+
+    st.text(report)
+
+    st.divider()
+
+    # Feature Importance
 
     st.subheader("Feature Importance")
-    importance = model.named_steps["classifier"].feature_importances_
+
+    importance = model.named_steps[
+        "classifier"
+    ].feature_importances_
+
     importance_df = pd.DataFrame({
         "Feature": features,
         "Importance": importance
-    }).sort_values("Importance", ascending=False)
-    st.bar_chart(importance_df.set_index("Feature"))
+    }).sort_values(
+        by="Importance",
+        ascending=False
+    )
+
+    st.bar_chart(
+        importance_df.set_index("Feature")
+    )
+
+# ====================================================
+# DATASET INFORMATION
+# ====================================================
 
 elif page == "Dataset":
-    st.header("Dataset Information")
-    st.write(f"Total Records: {len(df)}")
-    st.write(f"Training Records: {len(X_train)}")
-    st.write(f"Testing Records: {len(X_test)}")
-    st.dataframe(df, use_container_width=True)
+
+    st.header("📁 Dataset Information")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric("Total Records", len(df))
+    col2.metric("Training Records", len(X_train))
+    col3.metric("Testing Records", len(X_test))
+
+    st.divider()
+
+    st.subheader("Dataset")
+
+    st.dataframe(
+        df,
+        use_container_width=True
+    )
+
+    st.divider()
+
+    st.subheader("Dataset Statistics")
+
+    st.dataframe(
+        df.describe(),
+        use_container_width=True
+    )
+
+    st.subheader("Missing Values")
+
+    missing_values = df.isnull().sum()
+
+    st.dataframe(
+        missing_values.rename("Missing Values"),
+        use_container_width=True
+    )
+
+# ---------------- FOOTER ----------------
+
+st.divider()
+
+st.caption(
+    "Student Performance Prediction System | "
+    "Machine Learning Project"
+)
