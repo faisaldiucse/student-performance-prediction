@@ -29,20 +29,137 @@ st.set_page_config(
 
 st.markdown("""
 <style>
+
+/* Main Background */
+.stApp {
+    background-color: #F1F5F9;
+    color: #172B4D;
+}
+
+/* Main Title */
 .main-title {
     font-size: 32px;
     font-weight: bold;
-    color: #17365D;
+    color: #17365D !important;
 }
+
+/* Subtitle */
 .subtitle {
     font-size: 16px;
-    color: gray;
+    color: #526579 !important;
 }
+
+/* Headings */
+h1, h2, h3, h4, h5 {
+    color: #17365D !important;
+}
+
+/* General Text */
+.stApp p,
+.stApp label,
+.stApp .stMarkdown {
+    color: #263B53;
+}
+
+/* Metric Cards */
 div[data-testid="stMetric"] {
-    background-color: #F0F4F8;
-    padding: 15px;
+    background-color: #FFFFFF;
+    padding: 18px;
+    border-radius: 12px;
+    border: 1px solid #DCE5F0;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+}
+
+/* Metric Label */
+div[data-testid="stMetricLabel"] {
+    color: #526579 !important;
+}
+
+/* Metric Value */
+div[data-testid="stMetricValue"] {
+    color: #17365D !important;
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background-color: #E2EAF4;
+}
+
+/* Sidebar Text */
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] span {
+    color: #17365D !important;
+}
+
+/* Sidebar Navigation */
+section[data-testid="stSidebar"] div[role="radiogroup"] label {
+    color: #17365D !important;
+}
+
+/* Dataframe */
+div[data-testid="stDataFrame"] {
+    background-color: #FFFFFF;
     border-radius: 10px;
 }
+
+/* Input Fields */
+.stNumberInput input,
+.stTextInput input {
+    background-color: #FFFFFF !important;
+    color: #17365D !important;
+    border-radius: 7px;
+}
+
+/* Select and Slider Labels */
+.stSlider label,
+.stSelectbox label {
+    color: #17365D !important;
+}
+
+/* Buttons */
+.stButton button,
+.stDownloadButton button,
+.stFormSubmitButton button {
+    background-color: #17365D !important;
+    color: #FFFFFF !important;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+/* Button Hover */
+.stButton button:hover,
+.stDownloadButton button:hover,
+.stFormSubmitButton button:hover {
+    background-color: #24558A !important;
+    color: #FFFFFF !important;
+}
+
+/* Alerts */
+div[data-testid="stAlert"] {
+    border-radius: 10px;
+}
+
+/* Divider */
+hr {
+    border-color: #D4DFEC;
+}
+
+/* Tables */
+[data-testid="stTable"] {
+    background-color: #FFFFFF;
+}
+
+/* Code and Report Text */
+.stCode,
+pre {
+    background-color: #E8EEF6 !important;
+    color: #17365D !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -273,6 +390,7 @@ elif page == "Predict Student":
         confidence = max(probabilities) * 100
 
         # Save prediction history
+
         history_record = {
             "Date & Time": datetime.now().strftime(
                 "%Y-%m-%d %H:%M:%S"
@@ -413,24 +531,28 @@ elif page == "Model Evaluation":
 
     fig, ax = plt.subplots()
 
-    ax.imshow(cm)
+    fig.patch.set_facecolor("#FFFFFF")
+    ax.set_facecolor("#F1F5F9")
+
+    ax.imshow(cm, cmap="Blues")
 
     ax.set_xticks(range(len(labels)))
     ax.set_yticks(range(len(labels)))
 
-    ax.set_xticklabels(labels)
-    ax.set_yticklabels(labels)
+    ax.set_xticklabels(labels, color="#17365D")
+    ax.set_yticklabels(labels, color="#17365D")
 
-    ax.set_xlabel("Predicted Result")
-    ax.set_ylabel("Actual Result")
-    ax.set_title("Confusion Matrix")
+    ax.set_xlabel("Predicted Result", color="#17365D")
+    ax.set_ylabel("Actual Result", color="#17365D")
+    ax.set_title("Confusion Matrix", color="#17365D")
 
     for i in range(len(labels)):
         for j in range(len(labels)):
             ax.text(
                 j, i, cm[i, j],
                 ha="center",
-                va="center"
+                va="center",
+                color="#17365D"
             )
 
     st.pyplot(fig)
@@ -448,7 +570,7 @@ elif page == "Model Evaluation":
         zero_division=0
     )
 
-    st.text(report)
+    st.code(report)
 
     st.divider()
 
