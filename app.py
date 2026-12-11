@@ -34,148 +34,113 @@ st.set_page_config(
 st.markdown("""
 <style>
 
-/* ===== MAIN APPLICATION ===== */
-
+/* Main Application */
 .stApp {
-    background-color: #F3F6FA;
+    background: #F4F7FB;
 }
 
-/* Main Content Text */
-.stApp [data-testid="stMain"] {
-    color: #253449;
+/* Main Content */
+[data-testid="stMain"] {
+    background: #F4F7FB;
 }
 
-/* Main Headings */
-.stApp h1,
-.stApp h2,
-.stApp h3,
-.stApp h4 {
-    color: #17365D !important;
-    font-weight: 700;
-}
-
-/* Normal Paragraph */
-.stApp [data-testid="stMarkdownContainer"] p {
-    color: #253449;
-}
-
-/* ===== HEADER ===== */
-
+/* Header */
 .main-title {
+    color: #17365D !important;
     font-size: 32px;
     font-weight: 800;
-    color: #17365D !important;
-    margin-bottom: 5px;
 }
 
 .subtitle {
+    color: #526579 !important;
     font-size: 16px;
-    color: #64748B !important;
 }
 
-/* ===== SIDEBAR ===== */
-
-section[data-testid="stSidebar"] {
-    background-color: #17365D;
+/* Headings */
+.stApp h1,
+.stApp h2,
+.stApp h3 {
+    color: #17365D;
 }
 
-section[data-testid="stSidebar"] * {
-    color: #FFFFFF;
-}
-
-section[data-testid="stSidebar"] h1,
-section[data-testid="stSidebar"] h2,
-section[data-testid="stSidebar"] p,
-section[data-testid="stSidebar"] label,
-section[data-testid="stSidebar"] span {
-    color: #FFFFFF !important;
-}
-
-/* Sidebar Radio Buttons */
-section[data-testid="stSidebar"] [role="radiogroup"] label {
-    background-color: transparent;
-    border-radius: 8px;
-    padding: 5px;
-}
-
-/* Sidebar Info */
-section[data-testid="stSidebar"] [data-testid="stAlert"] {
-    background-color: #294D75;
-    border: 1px solid #49698D;
-}
-
-/* ===== METRIC CARDS ===== */
-
-div[data-testid="stMetric"] {
-    background-color: #FFFFFF;
-    padding: 18px;
-    border: 1px solid #DCE4EE;
+/* Dashboard Metric Cards */
+[data-testid="stMetric"] {
+    background: #FFFFFF;
+    border: 1px solid #DCE5EF;
     border-radius: 12px;
-    box-shadow: 0px 2px 7px rgba(0,0,0,0.04);
+    padding: 18px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
 }
 
-/* Metric Label */
-div[data-testid="stMetricLabel"] {
+[data-testid="stMetricLabel"] {
     color: #526579 !important;
 }
 
-/* Metric Number */
-div[data-testid="stMetricValue"] {
+[data-testid="stMetricValue"] {
     color: #17365D !important;
-    font-weight: 700;
 }
 
-/* Metric Delta */
-div[data-testid="stMetricDelta"] {
-    color: #256D45 !important;
-}
-
-/* ===== BUTTONS ===== */
-
-.stButton button,
-.stDownloadButton button,
-.stFormSubmitButton button {
+/* Sidebar */
+[data-testid="stSidebar"] {
     background-color: #17365D;
+}
+
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] span {
     color: #FFFFFF !important;
-    border: 1px solid #17365D;
+}
+
+/* Sidebar Radio */
+[data-testid="stSidebar"] [role="radiogroup"] label {
+    color: #FFFFFF !important;
+}
+
+/* Buttons */
+.stButton > button,
+.stDownloadButton > button,
+.stFormSubmitButton > button {
+    background-color: #17365D !important;
+    color: #FFFFFF !important;
+    border: none !important;
     border-radius: 8px;
     font-weight: 600;
 }
 
-.stButton button p,
-.stDownloadButton button p,
-.stFormSubmitButton button p {
+.stButton > button p,
+.stDownloadButton > button p,
+.stFormSubmitButton > button p {
     color: #FFFFFF !important;
 }
 
-.stButton button:hover,
-.stDownloadButton button:hover,
-.stFormSubmitButton button:hover {
-    background-color: #24558A;
-    border-color: #24558A;
+.stButton > button:hover,
+.stDownloadButton > button:hover,
+.stFormSubmitButton > button:hover {
+    background-color: #285787 !important;
 }
 
-/* ===== INPUT FIELDS ===== */
-
+/* Inputs */
 .stTextInput input,
 .stNumberInput input,
 .stDateInput input {
     background-color: #FFFFFF !important;
     color: #172B4D !important;
-    border: 1px solid #CBD5E1;
+    border: 1px solid #CBD5E1 !important;
 }
 
 /* Input Labels */
 .stTextInput label,
 .stNumberInput label,
+.stDateInput label,
 .stSlider label,
-.stSelectbox label,
-.stDateInput label {
+.stSelectbox label {
     color: #253449 !important;
 }
 
-/* Select Box */
-.stSelectbox div[data-baseweb="select"] {
+/* Selectbox */
+.stSelectbox [data-baseweb="select"] {
     background-color: #FFFFFF;
 }
 
@@ -184,55 +149,38 @@ div[data-testid="stMetricDelta"] {
     color: #17365D;
 }
 
-/* ===== DATAFRAME AND TABLE ===== */
-
-div[data-testid="stDataFrame"] {
+/* Form */
+[data-testid="stForm"] {
     background-color: #FFFFFF;
-    border: 1px solid #DCE4EE;
+    border: 1px solid #DCE5EF;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+/* Tables */
+[data-testid="stDataFrame"] {
+    background-color: #FFFFFF;
+    border: 1px solid #DCE5EF;
     border-radius: 8px;
-    overflow: hidden;
 }
 
-div[data-testid="stTable"] {
-    background-color: #FFFFFF;
-}
-
-/* ===== ALERTS ===== */
-
-div[data-testid="stAlert"] {
+/* Alerts */
+[data-testid="stAlert"] {
     border-radius: 10px;
 }
 
-/* ===== FORM ===== */
-
-[data-testid="stForm"] {
-    background-color: #FFFFFF;
-    padding: 20px;
-    border: 1px solid #DCE4EE;
-    border-radius: 12px;
-}
-
-/* ===== DIVIDER ===== */
-
+/* Divider */
 hr {
-    border-color: #DCE4EE;
+    border-color: #DCE5EF;
 }
 
-/* ===== CAPTION ===== */
-
+/* Caption */
 .stCaption {
     color: #64748B !important;
 }
 
-/* ===== FOOTER ===== */
-
-footer {
-    visibility: hidden;
-}
-
 </style>
 """, unsafe_allow_html=True)
-
 
 # ====================================================
 # HEADER
@@ -250,14 +198,12 @@ st.markdown(
 
 st.divider()
 
-
 # ====================================================
 # SESSION HISTORY
 # ====================================================
 
 if "prediction_history" not in st.session_state:
     st.session_state.prediction_history = []
-
 
 # ====================================================
 # LOAD DATASET
@@ -267,17 +213,12 @@ if "prediction_history" not in st.session_state:
 def load_data():
     return pd.read_csv("student_performance.csv")
 
-
 try:
     df = load_data()
 
 except Exception:
-    st.error(
-        "Dataset not found! Please upload "
-        "student_performance.csv to GitHub."
-    )
+    st.error("Dataset not found! Please upload student_performance.csv to GitHub.")
     st.stop()
-
 
 # ====================================================
 # DATA VALIDATION
@@ -300,7 +241,6 @@ if not all(col in df.columns for col in required_columns):
 df = df.copy()
 
 X = df[features]
-
 y = df["result"].astype(str).str.strip().str.lower()
 
 if y.nunique() < 2:
@@ -308,12 +248,8 @@ if y.nunique() < 2:
     st.stop()
 
 if y.value_counts().min() < 2:
-    st.error(
-        "Each result class must contain at least two records "
-        "for stratified train-test splitting."
-    )
+    st.error("Each result class must have at least two records.")
     st.stop()
-
 
 # ====================================================
 # TRAIN TEST SPLIT
@@ -327,14 +263,12 @@ X_train, X_test, y_train, y_test = train_test_split(
     stratify=y
 )
 
-
 # ====================================================
 # MACHINE LEARNING MODEL
 # ====================================================
 
 model = Pipeline([
     ("imputer", SimpleImputer(strategy="median")),
-
     ("classifier", DecisionTreeClassifier(
         max_depth=4,
         class_weight="balanced",
@@ -345,7 +279,6 @@ model = Pipeline([
 model.fit(X_train, y_train)
 
 y_pred = model.predict(X_test)
-
 
 # ====================================================
 # MODEL EVALUATION
@@ -359,29 +292,25 @@ positive_label = (
 )
 
 precision = precision_score(
-    y_test,
-    y_pred,
+    y_test, y_pred,
     pos_label=positive_label,
     zero_division=0
 )
 
 recall = recall_score(
-    y_test,
-    y_pred,
+    y_test, y_pred,
     pos_label=positive_label,
     zero_division=0
 )
 
 f1 = f1_score(
-    y_test,
-    y_pred,
+    y_test, y_pred,
     pos_label=positive_label,
     zero_division=0
 )
 
-
 # ====================================================
-# SIDEBAR NAVIGATION
+# SIDEBAR
 # ====================================================
 
 st.sidebar.title("🎓 Navigation")
@@ -398,15 +327,8 @@ page = st.sidebar.radio(
 )
 
 st.sidebar.divider()
-
-st.sidebar.info(
-    "Student Performance Prediction System"
-)
-
-st.sidebar.caption(
-    "Machine Learning Project"
-)
-
+st.sidebar.info("Student Performance Prediction System")
+st.sidebar.caption("Machine Learning Project")
 
 # ====================================================
 # DASHBOARD
@@ -419,21 +341,9 @@ if page == "Dashboard":
     col1, col2, col3, col4 = st.columns(4)
 
     col1.metric("Total Students", len(df))
-
-    col2.metric(
-        "Model Accuracy",
-        f"{accuracy * 100:.2f}%"
-    )
-
-    col3.metric(
-        "Training Records",
-        len(X_train)
-    )
-
-    col4.metric(
-        "Testing Records",
-        len(X_test)
-    )
+    col2.metric("Model Accuracy", f"{accuracy * 100:.2f}%")
+    col3.metric("Training Records", len(X_train))
+    col4.metric("Testing Records", len(X_test))
 
     st.divider()
 
@@ -441,20 +351,9 @@ if page == "Dashboard":
 
     a, b, c = st.columns(3)
 
-    a.metric(
-        "Precision",
-        f"{precision * 100:.2f}%"
-    )
-
-    b.metric(
-        "Recall",
-        f"{recall * 100:.2f}%"
-    )
-
-    c.metric(
-        "F1 Score",
-        f"{f1 * 100:.2f}%"
-    )
+    a.metric("Precision", f"{precision * 100:.2f}%")
+    b.metric("Recall", f"{recall * 100:.2f}%")
+    c.metric("F1 Score", f"{f1 * 100:.2f}%")
 
     st.divider()
 
@@ -469,7 +368,6 @@ if page == "Dashboard":
         "This system predicts student performance using "
         "a Decision Tree Machine Learning algorithm."
     )
-
 
 # ====================================================
 # STUDENT PREDICTION
@@ -489,39 +387,29 @@ elif page == "Predict Student":
 
             study = st.slider(
                 "Study Hours Per Day",
-                0.0,
-                12.0,
-                5.0
+                0.0, 12.0, 5.0
             )
 
             attendance = st.slider(
                 "Attendance (%)",
-                0,
-                100,
-                85
+                0, 100, 85
             )
 
             assignment = st.slider(
                 "Assignment Score",
-                0,
-                100,
-                80
+                0, 100, 80
             )
 
         with col2:
 
             previous = st.slider(
                 "Previous Score",
-                0,
-                100,
-                75
+                0, 100, 75
             )
 
             sleep = st.slider(
                 "Sleep Hours",
-                0.0,
-                12.0,
-                7.0
+                0.0, 12.0, 7.0
             )
 
         submitted = st.form_submit_button(
@@ -545,8 +433,6 @@ elif page == "Predict Student":
 
         confidence = max(probabilities) * 100
 
-        # SAVE PREDICTION HISTORY
-
         history_record = {
             "Date & Time": datetime.now().strftime(
                 "%Y-%m-%d %H:%M:%S"
@@ -560,20 +446,15 @@ elif page == "Predict Student":
             "Confidence": f"{confidence:.2f}%"
         }
 
-        st.session_state.prediction_history.append(
-            history_record
-        )
+        st.session_state.prediction_history.append(history_record)
 
         st.divider()
 
         st.subheader("Prediction Result")
 
         if prediction == "pass":
-
             st.success("🎉 Student Result: PASS")
-
         else:
-
             st.error("Student Result: FAIL")
 
         col1, col2 = st.columns(2)
@@ -593,7 +474,6 @@ elif page == "Predict Student":
             "of the student's actual academic result."
         )
 
-
 # ====================================================
 # PREDICTION HISTORY
 # ====================================================
@@ -610,19 +490,13 @@ elif page == "Prediction History":
 
         col1, col2 = st.columns(2)
 
-        col1.metric(
-            "Total Predictions",
-            len(history_df)
-        )
+        col1.metric("Total Predictions", len(history_df))
 
         pass_count = (
             history_df["Prediction"] == "PASS"
         ).sum()
 
-        col2.metric(
-            "Predicted Pass",
-            int(pass_count)
-        )
+        col2.metric("Predicted Pass", int(pass_count))
 
         st.divider()
 
@@ -652,9 +526,7 @@ elif page == "Prediction History":
             "🗑️ Clear All History",
             use_container_width=True
         ):
-
             st.session_state.prediction_history = []
-
             st.rerun()
 
     else:
@@ -663,7 +535,6 @@ elif page == "Prediction History":
             "No prediction history available. "
             "Please predict a student first."
         )
-
 
 # ====================================================
 # MODEL EVALUATION
@@ -675,29 +546,12 @@ elif page == "Model Evaluation":
 
     col1, col2, col3, col4 = st.columns(4)
 
-    col1.metric(
-        "Accuracy",
-        f"{accuracy * 100:.2f}%"
-    )
-
-    col2.metric(
-        "Precision",
-        f"{precision * 100:.2f}%"
-    )
-
-    col3.metric(
-        "Recall",
-        f"{recall * 100:.2f}%"
-    )
-
-    col4.metric(
-        "F1 Score",
-        f"{f1 * 100:.2f}%"
-    )
+    col1.metric("Accuracy", f"{accuracy * 100:.2f}%")
+    col2.metric("Precision", f"{precision * 100:.2f}%")
+    col3.metric("Recall", f"{recall * 100:.2f}%")
+    col4.metric("F1 Score", f"{f1 * 100:.2f}%")
 
     st.divider()
-
-    # CONFUSION MATRIX
 
     st.subheader("Confusion Matrix")
 
@@ -711,64 +565,34 @@ elif page == "Model Evaluation":
 
     fig, ax = plt.subplots()
 
-    fig.patch.set_facecolor("#FFFFFF")
-    ax.set_facecolor("#FFFFFF")
+    fig.patch.set_facecolor("white")
+    ax.set_facecolor("white")
 
-    ax.imshow(
-        cm,
-        cmap="Blues"
-    )
+    ax.imshow(cm, cmap="Blues")
 
     ax.set_xticks(range(len(labels)))
     ax.set_yticks(range(len(labels)))
 
-    ax.set_xticklabels(
-        labels,
-        color="#17365D"
-    )
+    ax.set_xticklabels(labels, color="#17365D")
+    ax.set_yticklabels(labels, color="#17365D")
 
-    ax.set_yticklabels(
-        labels,
-        color="#17365D"
-    )
-
-    ax.set_xlabel(
-        "Predicted Result",
-        color="#17365D"
-    )
-
-    ax.set_ylabel(
-        "Actual Result",
-        color="#17365D"
-    )
-
-    ax.set_title(
-        "Confusion Matrix",
-        color="#17365D"
-    )
+    ax.set_xlabel("Predicted Result", color="#17365D")
+    ax.set_ylabel("Actual Result", color="#17365D")
+    ax.set_title("Confusion Matrix", color="#17365D")
 
     for i in range(len(labels)):
-
         for j in range(len(labels)):
-
             ax.text(
-                j,
-                i,
-                cm[i, j],
+                j, i, cm[i, j],
                 ha="center",
                 va="center",
-                color="#17365D",
-                fontsize=12,
-                fontweight="bold"
+                color="#17365D"
             )
 
     st.pyplot(fig)
-
     plt.close(fig)
 
     st.divider()
-
-    # CLASSIFICATION REPORT
 
     st.subheader("Classification Report")
 
@@ -778,14 +602,9 @@ elif page == "Model Evaluation":
         zero_division=0
     )
 
-    st.code(
-        report,
-        language="text"
-    )
+    st.code(report, language="text")
 
     st.divider()
-
-    # FEATURE IMPORTANCE
 
     st.subheader("Feature Importance")
 
@@ -805,9 +624,8 @@ elif page == "Model Evaluation":
         importance_df.set_index("Feature")
     )
 
-
 # ====================================================
-# DATASET INFORMATION
+# DATASET
 # ====================================================
 
 elif page == "Dataset":
@@ -816,20 +634,9 @@ elif page == "Dataset":
 
     col1, col2, col3 = st.columns(3)
 
-    col1.metric(
-        "Total Records",
-        len(df)
-    )
-
-    col2.metric(
-        "Training Records",
-        len(X_train)
-    )
-
-    col3.metric(
-        "Testing Records",
-        len(X_test)
-    )
+    col1.metric("Total Records", len(df))
+    col2.metric("Training Records", len(X_train))
+    col3.metric("Testing Records", len(X_test))
 
     st.divider()
 
@@ -857,7 +664,6 @@ elif page == "Dataset":
         missing_values.rename("Missing Values"),
         use_container_width=True
     )
-
 
 # ====================================================
 # FOOTER
